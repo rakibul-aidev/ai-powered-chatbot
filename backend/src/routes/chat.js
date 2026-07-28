@@ -3,6 +3,7 @@ import { v4 as uuid } from "uuid";
 import { streamChat } from "../services/llm.js";
 import { getHistory, addMessage, clearHistory } from "../services/conversationStore.js";
 import { getConfig } from "../services/configStore.js";
+import { retrieve } from "../services/knowledgeStore.js";
 
 export const chatRouter = Router();
 
@@ -49,7 +50,10 @@ chatRouter.post("/", async (req, res) => {
   // Add session ID to first response header
   res.setHeader("X-Session-Id", sessionId);
 
-  await streamChat(messages, res);
+  // RAG: pull the most relevant knowledge-base chunks for this message, if any are indexed
+  const retrievedChunks = retrieve(message.trim(), 3);
+
+  await streamChat(messages, res, retrievedChunks);
 });
 
 /**

@@ -11,12 +11,33 @@ import { getConfig } from "./configStore.js";
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 /**
+ * Build the effective system prompt, optionally augmented with retrieved
+ * knowledge-base context (RAG). `retrievedChunks` is the array returned by
+ * knowledgeStore.retrieve() — each item has { text, score }.
+ */
+function buildSystemPrompt(basePrompt, retrievedChunks) {
+  if (!retrievedChunks || !retrievedChunks.length) return basePrompt;
+  const context = retrievedChunks
+    .map((c, i) => `[${i + 1}] ${c.text}`)
+    .join("\n\n");
+  return (
+    `${basePrompt}\n\n` +
+    `You have been given the following excerpts from the business's own documents/FAQs. ` +
+    `Use them to answer the user's question when relevant. If the excerpts don't contain ` +
+    `the answer, say you don't have that information rather than guessing.\n\n` +
+    `--- Retrieved context ---\n${context}\n--- End retrieved context ---`
+  );
+}
+
+/**
  * Stream a chat response to an Express `res` object using Server-Sent Events.
  * @param {Array} messages - [{role, content}] conversation history
  * @param {import('express').Response} res
+ * @param {Array} [retrievedChunks] - optional RAG context from knowledgeStore.retrieve()
  */
-export async function streamChat(messages, res) {
+export async function streamChat(messages, res, retrievedChunks) {
   const config = getConfig();
+  const system = buildSystemPrompt(config.systemPrompt, retrievedChunks);
 
   // SSE headers
   res.setHeader("Content-Type", "text/event-stream");
@@ -31,7 +52,7 @@ export async function streamChat(messages, res) {
     const stream = await client.messages.stream({
       model: config.model,
       max_tokens: config.maxTokens,
-      system: config.systemPrompt,
+      system,
       messages,
     });
 

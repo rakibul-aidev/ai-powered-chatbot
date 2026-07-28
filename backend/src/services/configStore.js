@@ -6,7 +6,7 @@
  */
 
 let config = {
-  model: "claude-opus-4-8",
+  model: "claude-sonnet-5",
   maxTokens: 1024,
   systemPrompt:
     "You are a helpful, friendly AI assistant. Answer questions clearly and concisely. " +

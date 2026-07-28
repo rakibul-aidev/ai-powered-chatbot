@@ -1,14 +1,17 @@
 # AI-Powered Chatbot
 
-A production-ready, full-stack AI chatbot you can embed in any website. React frontend with streaming responses, Express.js backend, Claude API integration, conversation memory, and a built-in admin panel to configure the bot without touching code.
+A full-stack AI chatbot sample project: a React chat UI, an Express backend, and Claude API integration with conversation memory, a lightweight document-grounded Q&A (RAG) knowledge base, and an admin panel to configure the bot without touching code.
+
+This is a demonstration/sample project — the app runs end-to-end locally and via Docker, but it hasn't been used to process a live client's production traffic yet.
 
 ## Features
 
 - **Streaming responses** — words appear as Claude generates them
 - **Conversation memory** — full message history per session
+- **Knowledge base (RAG)** — add FAQs/policy/product docs from the admin panel; the bot retrieves relevant excerpts with TF-IDF keyword search and grounds its answers in them
 - **System prompt configurator** — change the bot's persona from the admin panel
 - **Rate limiting** — prevents API abuse out of the box
-- **CORS-ready** — embed on any domain
+- **CORS-ready** — the API can be called from any domain
 - **Docker Compose** — one command to run everything
 
 ## Tech Stack
@@ -53,32 +56,50 @@ Visit `/admin` to configure:
 - **Model** — switch between Claude models
 - **Max tokens** — control response length
 - **Welcome message** — first message shown to users
+- **Knowledge base** — add or remove documents the bot can pull from when answering (see below)
 
 Changes apply instantly without restarting the server.
 
+## Knowledge Base (RAG)
+
+Paste a document (FAQ, return policy, product spec, whatever) into the admin panel's
+Knowledge Base section. It gets split into chunks and indexed with TF-IDF — a
+keyword-based retrieval method, not a vector/embedding search. When a user asks
+something that matches indexed content closely enough, the top few chunks are
+retrieved and injected into Claude's context before it answers, so the response is
+grounded in your actual content instead of a generic guess. If nothing matches, the
+bot just answers normally without fabricated context.
+
+This is intentionally simple — no external embedding API or vector database — which
+keeps it dependency-free and cheap to run. It works well for FAQ-sized knowledge bases
+(dozens of documents); for a much larger corpus you'd want to swap `knowledgeStore.js`
+for a real vector store.
+
 ## Embedding in a Website
 
-```html
-<!-- Add to any HTML page -->
-<script src="https://your-backend/embed.js" data-chatbot-id="default"></script>
-```
+This ships as a full app (chat UI + backend), not a drop-in widget script or npm
+package. To put it on an existing site, the straightforward options are:
 
-Or use the React component directly:
-
-```jsx
-import { ChatWidget } from 'ai-powered-chatbot';
-<ChatWidget apiUrl="https://your-backend" />
-```
+- **iframe** the deployed chat UI into a page or a corner widget you build yourself
+- **Adapt the React components directly** — `frontend/src/components/ChatWindow.jsx`,
+  `InputBar.jsx`, and `MessageBubble.jsx` plus the `useChat` hook are plain React and
+  can be dropped into an existing React app that talks to this backend's `/api/chat`
+  endpoint
 
 ## API Reference
 
 | Endpoint | Method | Description |
 |---|---|---|
-| `POST /api/chat` | POST | Send a message, get streaming response |
-| `GET /api/config` | GET | Get current bot configuration |
-| `PUT /api/admin/config` | PUT | Update bot configuration |
+| `POST /api/chat` | POST | Send a message, get a streaming response |
+| `GET /api/chat/config` | GET | Get current public bot configuration |
 | `DELETE /api/chat/history/:sessionId` | DELETE | Clear conversation history |
+| `GET /api/admin/config` | GET | Get full bot config (requires `x-admin-secret`) |
+| `PUT /api/admin/config` | PUT | Update bot configuration (requires `x-admin-secret`) |
+| `GET /api/admin/stats` | GET | Server + knowledge base stats (requires `x-admin-secret`) |
+| `GET /api/admin/knowledge` | GET | List indexed documents (requires `x-admin-secret`) |
+| `POST /api/admin/knowledge` | POST | Add a document `{ title?, text }` (requires `x-admin-secret`) |
+| `DELETE /api/admin/knowledge/:docId` | DELETE | Remove a document (requires `x-admin-secret`) |
 
 ---
 
-Built by [Rakibul Hasan](https://contra.com/rakibul_hasan_7gp46knu) · AI Automation Specialist
+Built by [Rakibul Hasan](https://contra.com/rakibul_aidev) · AI Automation Specialist
