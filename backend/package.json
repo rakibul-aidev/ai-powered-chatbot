@@ -1,7 +1,7 @@
 {
   "name": "ai-chatbot-backend",
   "version": "1.0.0",
-  "description": "Express.js backend for AI-powered chatbot with Claude streaming",
+  "description": "Express.js backend for AI-powered chatbot with Claude and GPT-4 streaming",
   "main": "src/server.js",
   "type": "module",
   "scripts": {
@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.30.0",
+    "openai": "^4.68.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.0",
     "express": "^5.0.0",

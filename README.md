@@ -1,12 +1,13 @@
 # AI-Powered Chatbot
 
-A full-stack AI chatbot sample project: a React chat UI, an Express backend, and Claude API integration with conversation memory, a lightweight document-grounded Q&A (RAG) knowledge base, and an admin panel to configure the bot without touching code.
+A full-stack AI chatbot sample project: a React chat UI, an Express backend, and multi-provider LLM integration (Anthropic Claude and OpenAI GPT-4, switchable per bot) with conversation memory, a lightweight document-grounded Q&A (RAG) knowledge base, and an admin panel to configure the bot without touching code.
 
 This is a demonstration/sample project — the app runs end-to-end locally and via Docker, but it hasn't been used to process a live client's production traffic yet.
 
 ## Features
 
-- **Streaming responses** — words appear as Claude generates them
+- **Streaming responses** — words appear as the model generates them
+- **Multi-provider LLM** — switch between Claude models and GPT-4 models from the admin panel; the backend routes each request to the right provider automatically based on the selected model name
 - **Conversation memory** — full message history per session
 - **Knowledge base (RAG)** — add FAQs/policy/product docs from the admin panel; the bot retrieves relevant excerpts with TF-IDF keyword search and grounds its answers in them
 - **System prompt configurator** — change the bot's persona from the admin panel
@@ -20,7 +21,7 @@ This is a demonstration/sample project — the app runs end-to-end locally and v
 |---|---|
 | Frontend | React 18, Vite, CSS Modules |
 | Backend | Node.js 20, Express 5 |
-| AI | Anthropic Claude API (streaming) |
+| AI | Anthropic Claude API + OpenAI GPT-4 API (both streaming) |
 | Deployment | Docker Compose |
 
 ## Quick Start
@@ -28,7 +29,8 @@ This is a demonstration/sample project — the app runs end-to-end locally and v
 ```bash
 # 1. Clone and configure
 cp backend/.env.example backend/.env
-# Edit backend/.env and set ANTHROPIC_API_KEY
+# Edit backend/.env and set ANTHROPIC_API_KEY and/or OPENAI_API_KEY
+# (only the key for the provider(s) you plan to use is required)
 
 # 2. Run with Docker
 docker-compose up
@@ -53,7 +55,7 @@ cd frontend && npm install && npm run dev
 
 Visit `/admin` to configure:
 - **System prompt** — define the bot's persona, knowledge, and tone
-- **Model** — switch between Claude models
+- **Model** — switch between Claude models (Opus, Sonnet, Haiku) and GPT-4 models (gpt-4o, gpt-4o-mini, gpt-4-turbo); the backend picks the right SDK/provider automatically based on the model name
 - **Max tokens** — control response length
 - **Welcome message** — first message shown to users
 - **Knowledge base** — add or remove documents the bot can pull from when answering (see below)

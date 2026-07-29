@@ -106,9 +106,16 @@ export function AdminPanel() {
 
       <label style={styles.label}>Model</label>
       <select value={config.model} onChange={(e) => update("model", e.target.value)} style={styles.input}>
-        <option value="claude-opus-5">claude-opus-5</option>
-        <option value="claude-sonnet-5">claude-sonnet-5</option>
-        <option value="claude-haiku-4-5-20251001">claude-haiku-4-5-20251001</option>
+        <optgroup label="Anthropic Claude">
+          <option value="claude-opus-5">claude-opus-5</option>
+          <option value="claude-sonnet-5">claude-sonnet-5</option>
+          <option value="claude-haiku-4-5-20251001">claude-haiku-4-5-20251001</option>
+        </optgroup>
+        <optgroup label="OpenAI GPT">
+          <option value="gpt-4o">gpt-4o</option>
+          <option value="gpt-4o-mini">gpt-4o-mini</option>
+          <option value="gpt-4-turbo">gpt-4-turbo</option>
+        </optgroup>
       </select>
 
       <label style={styles.label}>Max Tokens: {config.maxTokens}</label>
